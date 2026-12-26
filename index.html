@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaMetrics | Enterprise Sales & Revenue Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-logo">N</div>
+          <span>Nova<strong>Metrics</strong></span>
+        </div>
+
+        <nav class="side-nav">
+          <a href="#" class="nav-item active" onclick="switchTab(this, 'Dashboard Overview')">📊 Dashboard Overview</a>
+          <a href="#chartSection" class="nav-item" onclick="switchTab(this, 'Revenue Analytics')">📈 Revenue Analytics</a>
+          <a href="#goalSection" class="nav-item" onclick="switchTab(this, 'Targets & Order Health')">🎯 Targets & Health</a>
+          <a href="#tableSection" class="nav-item" onclick="switchTab(this, 'Transactions & Orders')">💳 Transactions & Orders</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="pro-badge">LIVE DATABASE SYNC</div>
+        <p>All added or updated orders persist automatically in your browser storage.</p>
+        <button class="btn-small" onclick="exportCSV()">⬇ Export Report (CSV)</button>
+        <button class="btn-small btn-reset" onclick="resetDemoData()">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <div>
+            <h1 id="pageTitle">Dashboard Overview</h1>
+            <p class="subtitle">Real-time revenue tracking, customer analytics & order management</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="period-pills">
+            <button class="pill active" onclick="changePeriod('all', this)">All Time</button>
+            <button class="pill" onclick="changePeriod('q4', this)">Q4 Quarter</button>
+            <button class="pill" onclick="changePeriod('dec', this)">December</button>
+          </div>
+          <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+        </div>
+      </header>
+
+      <!-- Dynamic KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Net Completed Revenue</span>
+            <span class="kpi-icon blue">💰</span>
+          </div>
+          <div class="kpi-value" id="kpiRevenue">$0.00</div>
+          <div class="kpi-trend positive" id="trendRevenue">Calculated from completed orders</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Total Orders</span>
+            <span class="kpi-icon purple">📦</span>
+          </div>
+          <div class="kpi-value" id="kpiOrders">0</div>
+          <div class="kpi-trend positive" id="trendOrders">Active records in database</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Completion Rate</span>
+            <span class="kpi-icon green">⚡</span>
+          </div>
+          <div class="kpi-value" id="kpiRate">0%</div>
+          <div class="kpi-trend positive" id="trendRate">Successful payment ratio</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Avg. Order Value (AOV)</span>
+            <span class="kpi-icon orange">🛍️</span>
+          </div>
+          <div class="kpi-value" id="kpiAov">$0.00</div>
+          <div class="kpi-trend positive" id="trendAov">Per completed transaction</div>
+        </div>
+      </section>
+
+      <!-- Charts & Product Tiers Grid -->
+      <section id="chartSection" class="charts-grid">
+        <!-- Interactive Bar Chart -->
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Monthly Revenue Breakdown</h3>
+              <span class="panel-sub">Click any bar to inspect monthly performance</span>
+            </div>
+            <span class="highlight-val" id="selectedBarInfo">Peak: $1,790</span>
+          </div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+
+        <!-- Product Tiers Distribution -->
+        <div class="panel sources-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Revenue by Product Tier</h3>
+              <span class="panel-sub">Live distribution across plans</span>
+            </div>
+          </div>
+          <div class="source-list" id="sourcesList"></div>
+        </div>
+      </section>
+
+      <!-- Donut Chart & Monthly Target Row -->
+      <section id="goalSection" class="charts-grid">
+        <!-- Donut Chart Panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Order Status Distribution</h3>
+              <span class="panel-sub">Real-time payment health breakdown</span>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-chart" id="donutChart">
+              <div class="donut-hole">
+                <span id="donutTotalCount">0</span>
+                <small>Orders</small>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <!-- Monthly Target & Top Client -->
+        <div class="panel goal-panel">
+          <div>
+            <div class="panel-head">
+              <div>
+                <h3>Monthly Revenue Target</h3>
+                <span class="panel-sub">Goal: $3,000.00 completed sales</span>
+              </div>
+              <span class="highlight-val" id="goalPercent">0%</span>
+            </div>
+            <div class="progress-track goal-track">
+              <div class="progress-bar goal-bar" id="goalBar"></div>
+            </div>
+            <p class="panel-sub" id="goalRemaining">Calculating target progress...</p>
+          </div>
+
+          <div class="top-client-box">
+            <div>
+              <span class="panel-sub">🏆 Top Performing Client</span>
+              <div class="top-client-name" id="topClientName">-</div>
+            </div>
+            <span class="badge Completed" id="topClientSpend">$0.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Transactions Table -->
+      <section id="tableSection" class="panel table-panel">
+        <div class="panel-head table-head-wrap">
+          <div>
+            <h3>Transactions Management (Live CRUD)</h3>
+            <span class="panel-sub">Click status badge to cycle state or add a new sale</span>
+          </div>
+          <div class="table-controls">
+            <input type="text" id="txSearch" placeholder="Search client, ID, or plan..." oninput="renderTable()" />
+            <select id="txFilter" onchange="renderTable()">
+              <option value="All">All Statuses</option>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+            <button class="btn-primary" onclick="openSaleModal()">+ Add New Sale</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Product / Plan</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status (Click to Change)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add New Sale Modal -->
+  <div class="modal-backdrop" id="saleModal" onclick="closeOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Record New Sale</h3>
+        <button class="close-btn" onclick="closeSaleModal()">✕</button>
+      </div>
+      <form onsubmit="handleAddSale(event)">
+        <div class="form-group">
+          <label>Customer Full Name</label>
+          <input type="text" id="saleCustomer" required placeholder="e.g. Tariq Al-Mansoor" />
+        </div>
+        <div class="form-group">
+          <label>Product / Subscription Plan</label>
+          <select id="saleProduct">
+            <option value="Enterprise SaaS License">Enterprise SaaS License</option>
+            <option value="Pro Analytics Suite">Pro Analytics Suite</option>
+            <option value="Team Workspace (5 Seats)">Team Workspace (5 Seats)</option>
+            <option value="Starter Plan Monthly">Starter Plan Monthly</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount (USD)</label>
+            <input type="number" id="saleAmount" required min="1" step="0.01" placeholder="299.00" />
+          </div>
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select id="saleStatus">
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary full-btn">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
